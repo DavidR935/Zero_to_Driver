@@ -40,13 +40,17 @@ def calcular_aptitud(poblacion, pistas):
     return np.mean([manejar_todos(p, poblacion)[0] for p in pistas], axis=0)
 
 
-def evolucionar(pistas, rng, generaciones=30, avisar=None):
+def evolucionar(pistas, rng, generaciones=30, avisar=None, medir=calcular_aptitud):
     """Devuelve la primera población, la última y la mejor aptitud de cada
-    generación. Las dos poblaciones van ordenadas del mejor coche al peor."""
+    generación. Las dos poblaciones van ordenadas del mejor coche al peor.
+
+    `medir` decide qué significa ser "mejor": recibe la población y las pistas
+    y devuelve la aptitud de cada coche.
+    """
     poblacion = rng.normal(0, 1, (N_COCHES, N_PESOS))
     mejores = []
     for generacion in range(generaciones + 1):
-        aptitud = calcular_aptitud(poblacion, pistas)
+        aptitud = medir(poblacion, pistas)
         mejores.append(aptitud.max())
         if avisar:
             avisar(generacion, aptitud)

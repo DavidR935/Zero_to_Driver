@@ -50,6 +50,18 @@ def manejar_todos(pista, poblacion, pasos=500, guardar_caminos=False):
     Devuelve cuántas vueltas dio cada uno (con decimales), cuáles siguen
     vivos y, si se piden, sus caminos con forma (pasos + 1, coches, 2).
     """
+    vueltas, vivo, _, caminos = manejar_con_margen(
+        pista, poblacion, pasos, guardar_caminos
+    )
+    return vueltas, vivo, caminos
+
+
+def manejar_con_margen(pista, poblacion, pasos=500, guardar_caminos=False):
+    """Igual que manejar_todos, pero también devuelve el margen de cada coche.
+
+    El margen es el espacio que le quedó en su momento más apretado: 1 es ir
+    siempre al centro de la pista y 0 es tocar la pared.
+    """
     centro = pista.centro
     n_puntos, n = len(centro), len(poblacion)
     pesos = poblacion.reshape(n, 2, 7)
@@ -62,6 +74,7 @@ def manejar_todos(pista, poblacion, pasos=500, guardar_caminos=False):
     punto = np.zeros(n, dtype=int)
     avance = np.zeros(n)
     vivo = np.ones(n, dtype=bool)
+    mas_lejos = np.zeros(n)  # lo más que se alejó del centro de la pista
     caminos = [np.column_stack([x, y])]
 
     for _ in range(pasos):
@@ -87,8 +100,11 @@ def manejar_todos(pista, poblacion, pasos=500, guardar_caminos=False):
         salto = (cercano - punto[v] + n_puntos // 2) % n_puntos - n_puntos // 2
         avance[v] += salto
         punto[v] = cercano
-        vivo[v] = distancia2.min(axis=1) <= MEDIO_ANCHO**2
+        distancia = np.sqrt(distancia2.min(axis=1))
+        mas_lejos[v] = np.maximum(mas_lejos[v], distancia)
+        vivo[v] = distancia <= MEDIO_ANCHO
         if guardar_caminos:
             caminos.append(np.column_stack([x, y]))
 
-    return avance / n_puntos, vivo, np.array(caminos)
+    margen = np.clip(1 - mas_lejos / MEDIO_ANCHO, 0, 1)
+    return avance / n_puntos, vivo, margen, np.array(caminos)
