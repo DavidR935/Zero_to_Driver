@@ -1,4 +1,4 @@
-# Evolve a Driver
+# Zero to Driver
 
 Un coche que aprende a manejar con **14 números**. Nadie le enseña: 60 coches salen al azar, los 10 mejores tienen hijos con pequeños cambios y, en 30 generaciones, manejan en pistas que nunca vieron.
 
@@ -60,8 +60,8 @@ return padres + cambios
 ## Correrlo
 
 ```powershell
-git clone <url-de-este-repositorio>
-cd evolve-driver
+git clone https://github.com/DavidR935/Zero_to_Driver.git
+cd Zero_to_Driver
 py -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 ```
