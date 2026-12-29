@@ -23,10 +23,6 @@ def medir_rayo(x, y, direccion, centro):
     Si no encuentra pared en MAX_PASOS pasitos, devuelve ALCANCE.
     """
     for i in range(MAX_PASOS):
-        # TU TURNO (1 de 2)
-        # Pista: el rayo se mueve igual que el coche. Ya tienes una función
-        # que avanza y otra que dice si algo se salió de la pista.
-        # Pista: cuando i vale 3, el rayo ya había dado 3 pasitos libres.
         x, y = avanzar(x, y, direccion, PASO_RAYO)
         if choco(x, y, centro):
             return i * PASO_RAYO
@@ -35,8 +31,6 @@ def medir_rayo(x, y, direccion, centro):
 
 def medir_sensores(x, y, angulo, centro):
     """Las 5 distancias, en el mismo orden que ANGULOS."""
-    # TU TURNO (2 de 2)
-    # Por ahora solo funciona el sensor del frente; los otros 4 dan cero.
     distancias = []
     for a in ANGULOS:
         distancia = medir_rayo(x,y, angulo + a, centro)

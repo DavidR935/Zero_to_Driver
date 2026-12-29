@@ -1,7 +1,6 @@
 """Etapa 1: crear pistas aleatorias.
 
-Una pista es una línea central cerrada más un ancho. Aquí escribes las dos
-funciones marcadas con TU TURNO; las demás ya funcionan.
+Una pista es una línea central cerrada más un ancho.
 """
 
 import numpy as np
@@ -22,9 +21,6 @@ def radio_pista(rng, theta):
 
     Devuelve un arreglo del mismo tamaño que `theta`.
     """
-    # TU TURNO (1 de 2)
-    # Pista: rng.uniform(a, b) da un número al azar entre a y b.
-    # Pista: np.full(len(theta), RADIO_MEDIO) crea el círculo inicial.
     r = np.full(len(theta), RADIO_MEDIO)
     for k in (2, 3, 4):
         amplitud = rng.uniform(0.3, 1.3)
@@ -37,11 +33,8 @@ def polar_a_xy(theta, r):
 
     Devuelve un arreglo de forma (n, 2): una fila por punto.
     """
-    # TU TURNO (2 de 2)
-    # Pista: en un triángulo rectángulo, ¿qué lado te da el coseno y cuál el seno?
     x = r * np.cos(theta)
     y = r * np.sin(theta)
-    # Pista: np.column_stack([x, y]) pega dos listas como columnas.
     return np.column_stack([x, y])
 
 

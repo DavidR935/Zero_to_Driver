@@ -13,8 +13,6 @@ def aptitud_prudente(vueltas, margen, castigo):
     `margen` va de 0 (tocó la pared) a 1 (siempre al centro). Quien siempre
     fue al centro no pierde nada; quien tocó la pared pierde `castigo` completo.
     """
-    # TU TURNO (1 de 1)
-    # Pista: si margen es el espacio que le quedó, ¿cuánto se acercó?
     cercania = 1 - margen
     return vueltas - castigo * cercania
 
@@ -28,8 +26,6 @@ def descalificar_parados(aptitud, parado, castigo):
 
     Los demás conservan su aptitud. `parado` trae True o False por coche.
     """
-    # TU TURNO
-    # Pista: np.where(condicion, a, b) usa a donde es True y b donde es False.
     return np.where(parado, -castigo, aptitud)
 
 

@@ -17,6 +17,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from evolucion import evolucionar
+from grafica import dibujar_grafica
 from pista import crear_centro
 from prudencia import CASTIGO, crear_medida
 from prueba import contar_completas, crear_pistas_nuevas
@@ -55,31 +56,6 @@ def probar(semilla, condicion):
     }
 
 
-def dibujar(filas):
-    medidas = [
-        ("completas", "Pistas completadas (de 50)"),
-        ("vueltas", "Vueltas, cuando completa"),
-        ("margen", "Margen típico con la pared"),
-    ]
-    fig, ejes = plt.subplots(1, 3, figsize=(13, 5))
-    for ax, (clave, titulo) in zip(ejes, medidas):
-        # Una fila por condición y una columna por semilla.
-        tabla = np.array(
-            [[f[clave] for f in filas if f["condicion"] == c] for c in CONDICIONES]
-        )
-        ax.plot(tabla, "o-", color="#9aa0a6", linewidth=1, markersize=5)
-        ax.plot(np.nanmean(tabla, axis=1), "o-", color="#d1450c",
-                linewidth=3, markersize=9, label="promedio")
-        ax.set_xticks([0, 1, 2], ["sin\ncastigo", "con\ncastigo", "castigo y\nsin parados"])
-        ax.set_xlim(-0.3, 2.3)
-        ax.set_title(titulo)
-        ax.spines[["top", "right"]].set_visible(False)
-    ejes[0].legend(frameon=False)
-    fig.suptitle(f"{len(SEMILLAS)} semillas; cada línea gris es una")
-    fig.tight_layout()
-    fig.savefig(CARPETA / "experimento.png", dpi=120)
-
-
 if __name__ == "__main__":
     casos = [(s, c) for s in SEMILLAS for c in CONDICIONES]
     print(f"Evolucionando {len(casos)} conductores, tarda un poco...", flush=True)
@@ -107,5 +83,5 @@ if __name__ == "__main__":
             f"PROMEDIO {nombre}: {promedio['completas']:.1f} de 50, "
             f"{promedio['vueltas']:.2f} vueltas, margen {promedio['margen']:.2f}"
         )
-    dibujar(filas)
+    dibujar_grafica()
     plt.show()

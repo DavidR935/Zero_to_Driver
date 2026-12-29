@@ -20,8 +20,6 @@ def elegir_elite(poblacion, aptitud):
 
     `aptitud` trae un número por coche: cuántas vueltas dio en promedio.
     """
-    # TU TURNO (1 de 2)
-    # Pista: np.argsort(lista) da las posiciones ordenadas de menor a mayor.
     orden = np.argsort(-aptitud)
     mejores = orden[:N_ELITE]
     return poblacion[mejores]
@@ -29,8 +27,6 @@ def elegir_elite(poblacion, aptitud):
 def crear_hijos(elite, rng):
     """N_HIJOS coches nuevos: cada uno copia a un padre y cambia un poco."""
     padres = elite[rng.integers(0, N_ELITE, N_HIJOS)]
-    # TU TURNO (2 de 2)
-    # Por ahora los hijos son copias exactas, sin ningún cambio.
     cambios = rng.normal(0, MUTACION, (N_HIJOS, N_PESOS))
     return padres + cambios
 

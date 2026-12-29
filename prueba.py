@@ -24,8 +24,6 @@ def evaluar(conductor, pistas):
     # manejar_todos espera una tabla de coches; esta tiene uno solo.
     poblacion = conductor.reshape(1, 14)
     resultados = []
-    # TU TURNO (1 de 2)
-    # Pista: es la misma forma que medir_sensores: un for y un append.
     for pista in pistas:
         vueltas, vivo, caminos = manejar_todos(pista, poblacion)
         resultados.append(vueltas[0])
@@ -34,6 +32,4 @@ def evaluar(conductor, pistas):
 
 def contar_completas(vueltas):
     """En cuántas pistas dio al menos una vuelta."""
-    # TU TURNO (2 de 2)
-    # Pista: vueltas >= 1 da True o False por pista, y True cuenta como 1.
     return np.sum(vueltas >= 1)
