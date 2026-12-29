@@ -6,7 +6,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parents[1]))
 from etapa4 import pesos_a_mano
 from pista import crear_centro
-from prudencia import aptitud_prudente
+from prudencia import aptitud_prudente, descalificar_parados, quedo_parado
 from simulacion import PistaRapida, manejar_con_margen
 
 
@@ -29,3 +29,18 @@ def test_el_margen_es_cero_solo_para_quien_choca():
     np.testing.assert_array_equal(vivo, [True, False])
     assert 0 < margen[0] < 1
     assert margen[1] == 0
+
+
+def test_los_parados_reciben_la_peor_nota():
+    aptitud = np.array([0.0, 1.9, -0.8])
+    parado = np.array([True, False, False])
+    np.testing.assert_allclose(descalificar_parados(aptitud, parado, 1.0), [-1, 1.9, -0.8])
+    np.testing.assert_allclose(descalificar_parados(aptitud, parado, 2.0), [-2, 1.9, -0.8])
+
+
+def test_quedo_parado_distingue_parados_de_chocados():
+    pista = PistaRapida(crear_centro(np.random.default_rng(0)))
+    # Pesos en cero: nunca acelera. Los otros manejan bien y chocan.
+    poblacion = np.array([np.zeros(14), pesos_a_mano(1.0), pesos_a_mano(-1.0)])
+    _, vivo, _, caminos = manejar_con_margen(pista, poblacion, guardar_caminos=True)
+    np.testing.assert_array_equal(quedo_parado(vivo, caminos), [True, False, False])

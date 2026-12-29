@@ -1,8 +1,9 @@
 """¿Castigar la cercanía a la pared da conductores más confiables?
 
-Evoluciona un conductor sin castigo y otro con castigo, a partir de la misma
-semilla (mismas pistas y misma población inicial), y prueba a los dos en las
-50 pistas nuevas. Lo repite con 10 semillas.
+Compara tres formas de calificar: solo vueltas, con castigo por acercarse a la
+pared, y con castigo más la regla de no quedarse parado. Cada semilla usa las
+mismas pistas y la misma población inicial en las tres, y cada conductor se
+prueba en las 50 pistas nuevas. Lo repite con 10 semillas.
 
 Uso: python experimento.py
 """
@@ -22,14 +23,19 @@ from prueba import contar_completas, crear_pistas_nuevas
 from simulacion import PistaRapida, manejar_con_margen
 
 SEMILLAS = range(10)
+CONDICIONES = {
+    "sin castigo": crear_medida(0.0),
+    "con castigo": crear_medida(CASTIGO),
+    "castigo y sin parados": crear_medida(CASTIGO, prohibir_parados=True),
+}
 CARPETA = Path(__file__).parent / "resultados"
 
 
-def probar(semilla, castigo):
+def probar(semilla, condicion):
     """Evoluciona un conductor y lo mide en las 50 pistas nuevas."""
     rng = np.random.default_rng(semilla)
     pistas = [PistaRapida(crear_centro(rng)) for _ in range(4)]
-    _, ultima, _ = evolucionar(pistas, rng, medir=crear_medida(castigo))
+    _, ultima, _ = evolucionar(pistas, rng, medir=CONDICIONES[condicion])
 
     vueltas, margenes = [], []
     for pista in crear_pistas_nuevas():
@@ -40,7 +46,7 @@ def probar(semilla, castigo):
     completo = vueltas >= 1
     return {
         "semilla": semilla,
-        "castigo": castigo,
+        "condicion": condicion,
         "completas": int(contar_completas(vueltas)),
         # La velocidad se compara solo donde sí completó la vuelta. Si no
         # completó ninguna, no hay dato (nan) y no entra en el promedio.
@@ -57,31 +63,32 @@ def dibujar(filas):
     ]
     fig, ejes = plt.subplots(1, 3, figsize=(13, 5))
     for ax, (clave, titulo) in zip(ejes, medidas):
-        sin = [f[clave] for f in filas if f["castigo"] == 0]
-        con = [f[clave] for f in filas if f["castigo"] != 0]
-        for a, b in zip(sin, con):  # una línea por semilla
-            ax.plot([0, 1], [a, b], "o-", color="#9aa0a6", linewidth=1, markersize=5)
-        ax.plot([0, 1], [np.nanmean(sin), np.nanmean(con)], "o-", color="#d1450c",
+        # Una fila por condición y una columna por semilla.
+        tabla = np.array(
+            [[f[clave] for f in filas if f["condicion"] == c] for c in CONDICIONES]
+        )
+        ax.plot(tabla, "o-", color="#9aa0a6", linewidth=1, markersize=5)
+        ax.plot(np.nanmean(tabla, axis=1), "o-", color="#d1450c",
                 linewidth=3, markersize=9, label="promedio")
-        ax.set_xticks([0, 1], ["sin castigo", "con castigo"])
-        ax.set_xlim(-0.3, 1.3)
+        ax.set_xticks([0, 1, 2], ["sin\ncastigo", "con\ncastigo", "castigo y\nsin parados"])
+        ax.set_xlim(-0.3, 2.3)
         ax.set_title(titulo)
         ax.spines[["top", "right"]].set_visible(False)
     ejes[0].legend(frameon=False)
-    fig.suptitle(f"{len(sin)} semillas; cada línea gris es una")
+    fig.suptitle(f"{len(SEMILLAS)} semillas; cada línea gris es una")
     fig.tight_layout()
     fig.savefig(CARPETA / "experimento.png", dpi=120)
 
 
 if __name__ == "__main__":
-    casos = [(s, c) for s in SEMILLAS for c in (0.0, CASTIGO)]
+    casos = [(s, c) for s in SEMILLAS for c in CONDICIONES]
     print(f"Evolucionando {len(casos)} conductores, tarda un poco...", flush=True)
     with ProcessPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as grupo:
         filas = []
         for fila in grupo.map(probar, *zip(*casos)):
             filas.append(fila)
             print(
-                f"semilla {fila['semilla']}, castigo {fila['castigo']:.0f}: "
+                f"semilla {fila['semilla']}, {fila['condicion']:21s}: "
                 f"{fila['completas']:2d} de 50, {fila['vueltas']:.2f} vueltas, "
                 f"margen {fila['margen']:.2f}",
                 flush=True,
@@ -93,8 +100,8 @@ if __name__ == "__main__":
         tabla.writeheader()
         tabla.writerows(filas)
 
-    for nombre, castigo in (("sin castigo", 0.0), ("con castigo", CASTIGO)):
-        grupo = [f for f in filas if f["castigo"] == castigo]
+    for nombre in CONDICIONES:
+        grupo = [f for f in filas if f["condicion"] == nombre]
         promedio = {k: np.nanmean([f[k] for f in grupo]) for k in ("completas", "vueltas", "margen")}
         print(
             f"PROMEDIO {nombre}: {promedio['completas']:.1f} de 50, "
